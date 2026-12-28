@@ -2,7 +2,7 @@
 
 ## Identity
 - **Brand:** Wansan 完善
-- **Site:** https://btimeay.github.io/mkw-site/
+- **Site:** https://btimeay.github.io/WanSan/
 - **Contact:** wansan1226@gmail.com
 - **Audience:** Churches, schools, and community events.
 

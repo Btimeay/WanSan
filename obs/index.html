@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free scrolling text ticker for OBS, no watermark - Wansan</title>
 <meta name="description" content="Type your messages, add a logo, download one file and add it to OBS as a Browser source. Long text is not cut off. No third-party ads, no account.">
-<link rel="canonical" href="https://btimeay.github.io/mkw-site/obs/">
+<link rel="canonical" href="https://btimeay.github.io/WanSan/obs/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Free scrolling text ticker for OBS, no watermark - Wansan">
 <meta property="og:description" content="Type your messages, add a logo, download one file and add it to OBS as a Browser source. Long text is not cut off. No third-party ads, no account.">
-<meta property="og:url" content="https://btimeay.github.io/mkw-site/obs/">
-<meta property="og:image" content="https://btimeay.github.io/mkw-site/img/hall-stage.jpg">
+<meta property="og:url" content="https://btimeay.github.io/WanSan/obs/">
+<meta property="og:image" content="https://btimeay.github.io/WanSan/img/hall-stage.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6'/%3E%3Cg fill='%23ff3b30'%3E%3Ccircle cx='8' cy='16' r='3'/%3E%3Ccircle cx='16' cy='16' r='3'/%3E%3Ccircle cx='24' cy='16' r='3'/%3E%3C/g%3E%3C/svg%3E">
 <meta name="theme-color" content="#1f332b">
@@ -113,10 +113,10 @@ footer p { margin: 4px 0; }
 <header class="dark">
   <div class="wrap">
     <div class="top">
-      <a class="wordmark" href="https://btimeay.github.io/mkw-site/">Wansan <span lang="zh">完善</span></a>
+      <a class="wordmark" href="https://btimeay.github.io/WanSan/">Wansan <span lang="zh">完善</span></a>
       <nav aria-label="Site">
-        <a href="https://btimeay.github.io/mkw-site/">Shop</a>
-        <a href="https://btimeay.github.io/mkw-site/#apps">LED Scroller</a>
+        <a href="https://btimeay.github.io/WanSan/">Shop</a>
+        <a href="https://btimeay.github.io/WanSan/#apps">LED Scroller</a>
       </nav>
     </div>
     <div class="hero">
@@ -324,7 +324,7 @@ footer p { margin: 4px 0; }
     <div class="promo">
       <h2 id="promo-h" style="font-size:26px">Want this on the TV in the room too, over PowerPoint?</h2>
       <p>LED Scroller for Windows shows the same LED ticker on the screen at the front, floating over your slides.</p>
-      <a class="btn btn-red" href="https://btimeay.github.io/mkw-site/#apps">LED Scroller for Windows &rarr;</a>
+      <a class="btn btn-red" href="https://btimeay.github.io/WanSan/#apps">LED Scroller for Windows &rarr;</a>
     </div>
   </div>
 </section>
@@ -334,7 +334,7 @@ footer p { margin: 4px 0; }
 <footer class="dark">
   <div class="wrap">
     <p><strong>Made by Wansan <span lang="zh">完善</span></strong></p>
-    <p><a href="https://btimeay.github.io/mkw-site/">Back to the Wansan shop</a></p>
+    <p><a href="https://btimeay.github.io/WanSan/">Back to the Wansan shop</a></p>
     <p>Fonts: Inter, Bungee, Pacifico, Press Start 2P – SIL Open Font License</p><div class="ws-bridge"><p>Putting a ticker on your lobby TV or projector? <strong>LED Scroller for Windows (v2.2)</strong> runs offline as one portable .exe &mdash; Free to try, USD 10 once for Pro (up to 3 PCs).</p><div class="ws-bridge-links"><a href="https://github.com/Btimeay/led-scroller/releases/latest">Download Free</a><a class="ws-pro" href="https://weemeng.gumroad.com/l/zbwbkl">Buy Pro &middot; USD 10</a></div></div>
   </div>
 </footer>
@@ -493,7 +493,7 @@ function buildOverlay(cfg,fontB64){
   const face=fontB64?'@font-face{font-family:"Wansan Font";src:url(data:font/woff2;base64,'+fontB64+') format("woff2");font-weight:'+(+cfg.fw||400)+';font-style:normal;font-display:block}':'';
   const json=JSON.stringify(cfg).replace(/</g,'\\u003c');
   return '<!doctype html>\n'+
-    '<!-- Made with LED Scroller for OBS by Wansan: https://btimeay.github.io/mkw-site/obs/ -->\n'+
+    '<!-- Made with LED Scroller for OBS by Wansan: https://btimeay.github.io/WanSan/obs/ -->\n'+
     '<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Wansan ticker</title>\n'+
     '<style>'+face+'html,body{background:transparent;margin:0;overflow:hidden;width:100%;height:100%}canvas{display:block;width:100vw;height:100vh}</style>\n'+
     '</head>\n<body>\n<canvas id="cv"></canvas>\n<script>\n'+

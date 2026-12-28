@@ -1,6 +1,6 @@
 # Wansan 完善 — Shop Site
 
-Static site for **Wansan 完善** (`https://btimeay.github.io/mkw-site/`): two portable Windows 10/11 screen apps and five free browser tools for churches, schools, and events.
+Static site for **Wansan 完善** (`https://btimeay.github.io/WanSan/`): two portable Windows 10/11 screen apps and five free browser tools for churches, schools, and events.
 
 ## Structure
 - `index.html` — Main homepage (warm editorial pine-green design, live Countdown & LED Scroller preview, Free vs. Pro spec sheet, FAQ).
@@ -16,7 +16,7 @@ Static site for **Wansan 完善** (`https://btimeay.github.io/mkw-site/`): two p
 ## Deployment
 Static files only—no build step, no server code, no tracking cookies. Deployed via **GitHub Pages** from branch `main`, folder `/ (root)`.
 
-Note: The repository name remains `mkw-site` to preserve existing links and GitHub Pages URLs.
+Note: The repository was renamed from `mkw-site` to `WanSan` on 28 December 2026. The site address is now https://btimeay.github.io/WanSan/ (capital W and S matter).
 
 ## Contact
 wansan1226@gmail.com
