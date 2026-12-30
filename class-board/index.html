@@ -185,7 +185,38 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 <p>Made by Wansan in Malaysia. To ask us something, use the contact on <a href="https://btimeay.github.io/WanSan/">our shop page</a>. Last checked: 26 December 2026.</p>
 <div class="row"><button class="go" id="pDone">Back to the board</button></div></div></dialog>
 <script>
-(function(){
+/* Saved offline copies only (file:); the website starts the page straight away and uses localStorage as before.
+   Opened from disk, Chrome sometimes shows a page an empty localStorage and forgets what is saved there. So an offline copy keeps
+   its data in IndexedDB, behind the same localStorage calls. The same block is in Guest Desk, People Count, Lucky Draw and Class Board. */
+function wsStart(app){
+ if(location.protocol!=='file:')return app();
+ var old=null,mem={},had={},db,boot=true,ran=false,bad=false,gen=0,tell=null;
+ function go(){if(ran)return;ran=true;try{app()}finally{boot=false}}
+ /* v is null for something removed, so an old value in localStorage is not picked up again */
+ function put(k,v){mem[k]=v;if(boot&&!(k in had))return;/* a page that starts empty saves its samples by itself: not worth keeping */
+  gen++;try{var t=db.transaction('kv','readwrite');t.onabort=fail;t.objectStore('kv').put(v,k);if(t.commit)t.commit()}catch(e){fail();throw e}
+  if(tell)tell.postMessage([k,v])}
+ function fail(){bad=true;document.querySelectorAll('#warn,.warn').forEach(function(w){w.textContent='Not saved on this device. Keep this page open, and copy what you need before you close it.';w.hidden=false})}
+ function read(ok,no){try{var t=db.transaction('kv'),o=t.objectStore('kv'),k=o.getAllKeys(),v=o.getAll();t.oncomplete=function(){var r={};k.result.forEach(function(x,i){r[x]=v.result[i]});ok(r)};t.onabort=no}catch(e){no()}}
+ function has(k){return typeof mem[k]==='string'}
+ function news(k,v){var was=has(k)?mem[k]:null;if(was===v)return;mem[k]=v;window.dispatchEvent(new StorageEvent('storage',{key:k,oldValue:was,newValue:v}))}
+ /* another tab of this copy may have saved something */
+ function fresh(){var g=gen;read(function(r){if(g!==gen)return fresh();for(var k in r)news(k,r[k])},function(){})}
+ var store={getItem:function(k){return has(k)?mem[k]:null},setItem:function(k,v){if(bad)throw new Error('not saved');put(k,String(v))},
+  removeItem:function(k){try{if(old)old.removeItem(k)}catch(e){}if(has(k)||!(k in mem))put(k,null)},key:function(i){return Object.keys(mem).filter(has)[i]||null},get length(){return Object.keys(mem).filter(has).length}};
+ setTimeout(go,4000);
+ try{old=window.localStorage}catch(e){}
+ try{var q=indexedDB.open('wansan-offline',1);q.onupgradeneeded=function(){q.result.createObjectStore('kv')};q.onerror=q.onblocked=go;
+  q.onsuccess=function(){db=q.result;db.onclose=fail;read(function(r){if(ran)return;had=r;mem=Object.assign({},r);var add=[];
+   try{for(var i=0;old&&i<old.length;i++){var k=old.key(i);if(k.indexOf('wansan-')===0){if(!(k in mem))add.push([k,old.getItem(k)]);else if(mem[k]===null)add.push([k,null])}}}catch(e){}
+   try{Object.defineProperty(window,'localStorage',{value:store,configurable:true})}catch(e){return go()}
+   boot=false;add.forEach(function(a){if(a[1]===null)store.removeItem(a[0]);else try{put(a[0],a[1])}catch(e){}});boot=true;
+   try{tell=new BroadcastChannel('wansan-offline');tell.onmessage=function(e){gen++;news(e.data[0],e.data[1])}}catch(e){}
+   ['focus','pageshow'].forEach(function(n){window.addEventListener(n,fresh)});document.addEventListener('visibilitychange',fresh);go()},go)}}catch(e){go()}
+}
+</script>
+<script>
+wsStart(function(){
 var $=function(i){return document.getElementById(i)},KEY='wansan-class-board-1';
 var PARTS={now:'Instructions',timer:'Timer',noise:'Noise',voice:'Voices',picker:'Pick a name'};
 var base={title:'Good morning!',text:'Hang up your bag\nTake out your book\nStart reading quietly',slots:[],lists:null,cur:0,gby:'size',gnum:4,limit:60,hold:false,hide:[],level:1,mins:5};
@@ -479,7 +510,7 @@ try{localStorage.setItem(KEY+'-try','1');localStorage.removeItem(KEY+'-try')}cat
 setInterval(clock,1000);setInterval(tick,100);setInterval(listen,60);
 /* browsers slow a page down when its tab is hidden, but not a worker, so the bell stays on time */
 try{var wu=URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},200)'],{type:'text/javascript'})),wk=new Worker(wu);wk.onmessage=function(){if(document.hidden){tick();listen()}};wk.onerror=function(e){e.preventDefault()}}catch(e){}
-})();
+});
 </script>
 </body>
 </html>

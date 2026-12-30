@@ -131,7 +131,38 @@ li span:last-child{flex:2;color:var(--gold);text-align:right}
 <div id="off"><h2>No Wi-Fi at the venue?</h2><p class="n">Save this page as one file and open it on the event laptop. Your list is not inside the file, so paste your names and prizes there and check them before the event.</p><div class="row"><button id="dl">Save page for offline use</button></div></div>
 </div></section>
 <script>
-{
+/* Saved offline copies only (file:); the website starts the page straight away and uses localStorage as before.
+   Opened from disk, Chrome sometimes shows a page an empty localStorage and forgets what is saved there. So an offline copy keeps
+   its data in IndexedDB, behind the same localStorage calls. The same block is in Guest Desk, People Count, Lucky Draw and Class Board. */
+function wsStart(app){
+ if(location.protocol!=='file:')return app();
+ var old=null,mem={},had={},db,boot=true,ran=false,bad=false,gen=0,tell=null;
+ function go(){if(ran)return;ran=true;try{app()}finally{boot=false}}
+ /* v is null for something removed, so an old value in localStorage is not picked up again */
+ function put(k,v){mem[k]=v;if(boot&&!(k in had))return;/* a page that starts empty saves its samples by itself: not worth keeping */
+  gen++;try{var t=db.transaction('kv','readwrite');t.onabort=fail;t.objectStore('kv').put(v,k);if(t.commit)t.commit()}catch(e){fail();throw e}
+  if(tell)tell.postMessage([k,v])}
+ function fail(){bad=true;document.querySelectorAll('#warn,.warn').forEach(function(w){w.textContent='Not saved on this device. Keep this page open, and copy what you need before you close it.';w.hidden=false})}
+ function read(ok,no){try{var t=db.transaction('kv'),o=t.objectStore('kv'),k=o.getAllKeys(),v=o.getAll();t.oncomplete=function(){var r={};k.result.forEach(function(x,i){r[x]=v.result[i]});ok(r)};t.onabort=no}catch(e){no()}}
+ function has(k){return typeof mem[k]==='string'}
+ function news(k,v){var was=has(k)?mem[k]:null;if(was===v)return;mem[k]=v;window.dispatchEvent(new StorageEvent('storage',{key:k,oldValue:was,newValue:v}))}
+ /* another tab of this copy may have saved something */
+ function fresh(){var g=gen;read(function(r){if(g!==gen)return fresh();for(var k in r)news(k,r[k])},function(){})}
+ var store={getItem:function(k){return has(k)?mem[k]:null},setItem:function(k,v){if(bad)throw new Error('not saved');put(k,String(v))},
+  removeItem:function(k){try{if(old)old.removeItem(k)}catch(e){}if(has(k)||!(k in mem))put(k,null)},key:function(i){return Object.keys(mem).filter(has)[i]||null},get length(){return Object.keys(mem).filter(has).length}};
+ setTimeout(go,4000);
+ try{old=window.localStorage}catch(e){}
+ try{var q=indexedDB.open('wansan-offline',1);q.onupgradeneeded=function(){q.result.createObjectStore('kv')};q.onerror=q.onblocked=go;
+  q.onsuccess=function(){db=q.result;db.onclose=fail;read(function(r){if(ran)return;had=r;mem=Object.assign({},r);var add=[];
+   try{for(var i=0;old&&i<old.length;i++){var k=old.key(i);if(k.indexOf('wansan-')===0){if(!(k in mem))add.push([k,old.getItem(k)]);else if(mem[k]===null)add.push([k,null])}}}catch(e){}
+   try{Object.defineProperty(window,'localStorage',{value:store,configurable:true})}catch(e){return go()}
+   boot=false;add.forEach(function(a){if(a[1]===null)store.removeItem(a[0]);else try{put(a[0],a[1])}catch(e){}});boot=true;
+   try{tell=new BroadcastChannel('wansan-offline');tell.onmessage=function(e){gen++;news(e.data[0],e.data[1])}}catch(e){}
+   ['focus','pageshow'].forEach(function(n){window.addEventListener(n,fresh)});document.addEventListener('visibilitychange',fresh);go()},go)}}catch(e){go()}
+}
+</script>
+<script>
+wsStart(()=>{
 const $=i=>document.getElementById(i),KEY='wansan-lucky-draw-1';
 const base={names:'A012 Aisyah Rahman\nA027 Lim Wei Jian\nA031 Kavitha Nair\nB004 Daniel Wong\nB018 Nurul Huda\nB022 Tan Mei Ling\nB039 Arjun Pillai\nC003 Farid Ismail\nC015 Chong Kah Yee\nC028 Grace Fernandez',prizes:'Rice cooker x3\nAir fryer x2\nSmartwatch\nGrand prize: 55-inch TV',title:'Annual Dinner Lucky Draw',logo:'',log:[],v:2};
 let s={...base,log:[]},busy=false,seen=null,unsaved=false,keepLogo=false;
@@ -304,5 +335,5 @@ addEventListener('storage',sync);addEventListener('pageshow',sync);
 const boxes=new ResizeObserver(()=>{fit($('name'));fit($('prize'));bigFit()});boxes.observe($('ticket'));boxes.observe($('pbox'));boxes.observe($('stage'));document.fonts?.ready.then(()=>{fit($('name'));fit($('prize'))});
 load();loadTk();for(const k of FIELDS)$(k).value=s[k];paint();
 try{localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test')}catch(e){noSave()}
-}
+});
 </script></body></html>
