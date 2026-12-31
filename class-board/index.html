@@ -191,29 +191,32 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 /* own: how this tool's keys begin. If the saved data can't be opened, the page says so and saves nothing: never a quiet empty page */
 function wsStart(own,app){
  if(location.protocol!=='file:'||!window.indexedDB)return app();
- var old=null,mem={},had={},db,boot=true,ran=false,bad=false,gen=0,tell=null,late;
+ var old=null,mem={},had={},db,boot=true,ran=false,bad=false,gen=0,tell=null,late,lost='Your saved data could not be opened or saved. Copy anything you need from this page, then close it and open it again. Nothing you type now is saved.';
+ /* an older saved copy on this computer still writes to the browser's own localStorage. Its news is not ours: only news() below speaks for this copy */
+ window.addEventListener('storage',function(e){if(e.isTrusted)e.stopImmediatePropagation()},true);
+ document.body.inert=true;/* nothing can be typed before the saved data is there: it would be replaced */
  function say(t){document.querySelectorAll('#warn,.warn').forEach(function(w){w.textContent=t;w.hidden=!t})}
- function go(){if(ran)return;ran=true;clearTimeout(late);say('');try{app()}finally{boot=false}}
- function shut(){if(ran)return;bad=true;mem={};try{Object.defineProperty(window,'localStorage',{value:store,configurable:true})}catch(e){}go();say('Your saved data could not be opened. Close this page and open it again. Anything you type now is not saved.')}
+ function go(){if(ran)return;ran=true;clearTimeout(late);say('');document.body.inert=false;try{app()}finally{boot=false}}
+ function shut(){if(ran)return;bad=true;mem={};try{Object.defineProperty(window,'localStorage',{value:store,configurable:true})}catch(e){}go();say(lost)}
  /* v is null for something removed, so an old value in localStorage is not picked up again */
  function put(k,v){mem[k]=v;if(boot&&!(k in had))return;/* a page that starts empty saves its samples by itself: not worth keeping */
   gen++;try{var t=db.transaction('kv','readwrite');t.onabort=fail;t.objectStore('kv').put(v,k);if(t.commit)t.commit()}catch(e){fail();throw e}
   if(tell)tell.postMessage([k,v])}
- function fail(){bad=true;say('Not saved on this device. Keep this page open, and copy what you need before you close it.')}
+ function fail(){bad=true;say(lost)}
  function read(ok,no){try{var t=db.transaction('kv'),o=t.objectStore('kv'),k=o.getAllKeys(),v=o.getAll();t.oncomplete=function(){var r={};k.result.forEach(function(x,i){r[x]=v.result[i]});ok(r)};t.onabort=no}catch(e){no()}}
  function has(k){return typeof mem[k]==='string'}
  function news(k,v){if(bad)return;var was=has(k)?mem[k]:null;if(was===v)return;mem[k]=v;window.dispatchEvent(new StorageEvent('storage',{key:k,oldValue:was,newValue:v}))}
  /* another tab of this copy may have saved something */
  function fresh(){if(bad)return;var g=gen;read(function(r){if(bad)return;if(g!==gen)return fresh();for(var k in r)news(k,r[k])},function(){})}
  var store={getItem:function(k){return has(k)?mem[k]:null},setItem:function(k,v){if(bad)throw new Error('not saved');put(k,String(v))},
-  removeItem:function(k){try{if(old)old.removeItem(k)}catch(e){}if(has(k)||!(k in mem))put(k,null)},key:function(i){return Object.keys(mem).filter(has)[i]||null},get length(){return Object.keys(mem).filter(has).length}};
+  removeItem:function(k){if(bad)throw new Error('not saved');try{if(old)old.removeItem(k)}catch(e){}if(has(k)||!(k in mem))put(k,null)},key:function(i){return Object.keys(mem).filter(has)[i]||null},get length(){if(bad)throw new Error('not open');return Object.keys(mem).filter(has).length}};
  late=setTimeout(function(){say('Opening your saved data. Please wait.');late=setTimeout(shut,20000)},3000);
  try{old=window.localStorage}catch(e){}
  try{var q=indexedDB.open(own+'offline',1);q.onupgradeneeded=function(){q.result.createObjectStore('kv')};q.onerror=q.onblocked=shut;
   q.onsuccess=function(){db=q.result;db.onclose=fail;read(function(r){if(ran)return;had=r;mem=Object.assign({},r);var add=[];
    try{for(var i=0;old&&i<old.length;i++){var k=old.key(i);if(k.indexOf(own)===0){if(!(k in mem))add.push([k,old.getItem(k)]);else if(mem[k]===null)add.push([k,null])}}}catch(e){}
    try{Object.defineProperty(window,'localStorage',{value:store,configurable:true})}catch(e){return shut()}
-   boot=false;add.forEach(function(a){if(a[1]===null)store.removeItem(a[0]);else try{put(a[0],a[1])}catch(e){}});boot=true;
+   boot=false;add.forEach(function(a){try{if(a[1]===null)store.removeItem(a[0]);else put(a[0],a[1])}catch(e){}});boot=true;
    try{tell=new BroadcastChannel(own+'offline');tell.onmessage=function(e){gen++;news(e.data[0],e.data[1])}}catch(e){}
    ['focus','pageshow'].forEach(function(n){window.addEventListener(n,fresh)});document.addEventListener('visibilitychange',fresh);go()},shut)}}catch(e){shut()}
 }
@@ -245,6 +248,8 @@ var CKEY=KEY+'-circle',circ=false,circHeld=false;
 function readC(){if(circHeld)return;try{var v=localStorage.getItem(CKEY);if(v==='1'||v==='0')circ=v==='1'}catch(e){}}
 readC();
 try{raw=localStorage.getItem(KEY);s=clean(JSON.parse(raw))}catch(e){}
+/* offline copies: true when an erase didn't reach the saved data, so the page never says Erased when it isn't */
+var disk=location.protocol==='file:',kept=disk&&raw!==null,NOERASE='Could not erase: the names may still be saved here. Close this page, open it again and press Erase again.';if(disk)try{localStorage.length}catch(e){kept=true}
 /* who is away today: its own key, one list per class in the same order, only good for the day in it. Not in the setup file */
 var AKEY=KEY+'-away',aw={d:'',a:[]},awHeld=false;
 function day(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
@@ -489,12 +494,12 @@ window.addEventListener('storage',function(e){if(e.key===null||e.key===KEY&&e.ne
 document.addEventListener('visibilitychange',function(){sync();syncT();syncC();syncA()});
 
 /* privacy: has its own address, so a teacher can send it to the school's IT */
-function openP(){if(location.hash==='#erased'){try{history.replaceState(null,'','#privacy')}catch(e){location.hash='#privacy'}$('pMsg').textContent='Erased. This board is empty now.'}
+function openP(){if(location.hash==='#erased'){try{history.replaceState(null,'','#privacy')}catch(e){location.hash='#privacy'}$('pMsg').textContent=kept?NOERASE:'Erased. This board is empty now.'}
  if(location.hash!=='#privacy'||$('pdlg').open)return;$('pdlg').showModal();$('pT').focus();if(!$('pMsg').textContent)$('pdlg').scrollTop=0;else $('pMsg').scrollIntoView({block:'center'});shut=performance.now()}
 $('pOpen').onclick=function(e){e.preventDefault();location.hash='#privacy';openP()};
 $('pDone').onclick=function(){$('pdlg').close()};
 /* the page starts again empty. Other tabs of this page do too, or they would save the names again */
-twice($('pErase'),'Press again to erase',function(){try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k===KEY||k.indexOf(KEY+'-')===0)ks.push(k)}ks.forEach(function(k){localStorage.removeItem(k)});gone=true;try{history.replaceState(null,'','#erased')}catch(e){}location.reload()}catch(e){$('pMsg').textContent='This browser is blocking storage, so nothing is saved here.'}});
+twice($('pErase'),'Press again to erase',function(){try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k===KEY||k.indexOf(KEY+'-')===0)ks.push(k)}ks.forEach(function(k){localStorage.removeItem(k)});gone=true;try{history.replaceState(null,'','#erased')}catch(e){}location.reload()}catch(e){$('pMsg').textContent=disk?NOERASE:'This browser is blocking storage, so nothing is saved here.'}});
 $('pdlg').addEventListener('close',function(){$('pMsg').textContent='';if(location.hash==='#privacy')try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){location.hash=''}});
 window.addEventListener('hashchange',function(){if(location.hash!=='#privacy'&&$('pdlg').open)$('pdlg').close();else openP()});openP();
 
