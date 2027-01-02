@@ -7,8 +7,8 @@ Static site for **Wansan 完善** (`https://btimeay.github.io/WanSan/`): two por
 - `img/hall-stage.jpg`, `img/front-desk.jpg` — Homepage editorial photography.
 - `img/favicon.png` — Site favicon (also used by `lucky-draw/`).
 - `class-board/` — Free browser tool: clock, timer, noise meter, voice levels, name picker & groups.
-- `lucky-draw/` — Free browser tool: event lucky draw with redraws & offline copy.
-- `guest-desk/` — Free browser tool: event check-in desk, search & offline save.
+- `lucky-draw/` — Free browser tool: event lucky draw with redraws.
+- `guest-desk/` — Free browser tool: event check-in desk & search.
 - `people-count/` — Free browser tool: Adults/Youth/Children headcount tally with Excel copy.
 - `obs/` — Free browser tool: live LED ticker overlay builder for OBS Studio.
 - `DESIGN.md`, `PRODUCT.md`, `NOTES.md` — Design system, product facts, and release notes.

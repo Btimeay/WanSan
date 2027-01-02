@@ -185,9 +185,7 @@ dialog form{display:grid;gap:14px}
 </section>
 <section><h2>Before the event</h2>
 <p class="n">Use one device. Two iPads do not share the list, the floor plan or arrivals with each other.</p>
-<p class="n">Open this page and paste the list on the day of the event, then keep the page open. After that it needs no internet.</p>
-<p class="n">On a laptop you can also save the page as one file. Your guest list and floor plan are not inside that file.</p>
-<div class="row" id="off"><button id="dl">Save page for offline use</button></div></section>
+<p class="n">Open this page and paste the list on the day of the event, then keep the page open. After that it needs no internet.</p></section>
 <section id="floor"><h2 id="floorT">Floor plan (optional)</h2>
 <p class="n">Show guests where their table is in the hall. Add a picture of the restaurant's layout, then mark each table once. The picture stays on this device.</p>
 <div style="max-width:520px"><label for="file">Picture of the layout (PNG or JPG)</label><input type="file" id="file" accept="image/png,image/jpeg,image/webp"></div>
@@ -505,8 +503,6 @@ $('copyDraw').onclick=function(){finish();var a=guests(),c={},u={},g=[];a.forEac
 function plain(x){return /^[\s\"]*[=+\-@]/.test(x)?"'"+x:x[0]==='"'?'"'+x.replace(/"/g,'""')+'"':x}
 $('copyAll').onclick=function(){finish();var ch=guests().some(function(x){return x.chair||x.nochair&&/^\d/.test(x.note)});copy('Name\tTable\t'+(ch?'Chair\t':'')+'Note\tArrived\n'+guests().map(function(x){return [plain(x.name),plain(x.table)].concat(ch?[x.chair||'']:[],plain(rest(x)),s.here[x.id]?time(s.here[x.id]):'').join('\t')}).join('\n'),'Copied. Paste into Excel.')};
 var armed=-1e9;$('clear').onclick=function(){var gap=now()-armed;if(gap<1000)return;if(gap>8000){armed=now();$('msg').textContent='Press Clear all arrivals again to confirm.';return}armed=-1e9;finish();s.here={};s.lost=[];$('kept').textContent='';save();paint();moved();$('msg').textContent='Arrivals cleared. The guest list is still here.'};
-if(location.protocol==='file:')$('off').hidden=true;
-$('dl').onclick=async function(){try{var r=await fetch(location.href.split('#')[0]);if(!r.ok)throw 0;var u=URL.createObjectURL(new Blob([await r.text()],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='wansan-guest-desk.html';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000);this.textContent='Save page for offline use'}catch(e){this.textContent='Could not save. Connect to the internet and try again.'}};
 function awake(){if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(function(){})}
 document.addEventListener('visibilitychange',awake);awake();
 /* each tab remembers its own screen */

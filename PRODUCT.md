@@ -23,8 +23,8 @@
 
 ## Free Browser Tools (Zero Install)
 1. **Class Board** (`class-board/`) — Clock, timer, noise meter, voice levels, name picker & random groups.
-2. **Lucky Draw** (`lucky-draw/`) — Event prize draw with redraw controls & offline copy.
-3. **Guest Desk** (`guest-desk/`) — Event check-in list, search, copy to Lucky Draw & offline save.
+2. **Lucky Draw** (`lucky-draw/`) — Event prize draw with redraw controls.
+3. **Guest Desk** (`guest-desk/`) — Event check-in list, search & copy to Lucky Draw.
 4. **People Count** (`people-count/`) — Adults/Youth/Children headcount tally with copy-for-Excel.
 5. **LED Scroller for OBS** (`obs/`) — Live LED ticker overlay builder with optional logo.
 

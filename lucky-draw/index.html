@@ -128,7 +128,6 @@ li span:last-child{flex:2;color:var(--gold);text-align:right}
 <label for="title">Event title</label><input type="text" id="title" maxlength="80"><label for="file">Event logo</label><input type="file" id="file" accept="image/png,image/jpeg,image/webp">
 <div class="row"><button id="nologo">Remove logo</button></div></div>
 <div><h2>Winners</h2><ol id="wins"></ol><p class="n" id="none">Winners appear here after each draw.</p><div class="row"><button id="copy">Copy results</button><button id="undo">Undo last draw</button><button id="reset">Clear all winners</button></div><p class="n" id="msg" role="status"></p><textarea id="out" rows="5" readonly hidden aria-label="Results, ready to copy"></textarea></div>
-<div id="off"><h2>No Wi-Fi at the venue?</h2><p class="n">Save this page as one file and open it on the event laptop. Your list is not inside the file, so paste your names and prizes there and check them before the event.</p><div class="row"><button id="dl">Save page for offline use</button></div></div>
 </div></section>
 <script>
 {
@@ -283,7 +282,6 @@ press('copy',async()=>{$('out').hidden=true;
  catch(e){$('out').value=t;$('out').hidden=false;$('out').focus();$('out').select();say('Copying was blocked. Copy the text under Winners by hand.')}});
 press('full',()=>{if(document.fullscreenElement){document.exitFullscreen();return}if(!$('stage').requestFullscreen){say('This browser has no full screen button.');return}$('stage').requestFullscreen().catch(()=>say('Full screen was blocked here. On a computer, press F11.'))});
 press('nologo',()=>{s.logo='';keepLogo=false;$('file').value='';save();paint()});
-press('dl',async()=>{try{const r=await fetch(location.href.split('#')[0]);if(!r.ok)throw 0;const u=URL.createObjectURL(new Blob([await r.text()],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='wansan-lucky-draw.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}catch(e){$('dl').textContent='Could not save. On a computer, press Ctrl+S.'}});
 document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
 for(const k of FIELDS)$(k).oninput=()=>{const v=$(k).value;disarm();sync();s[k]=v;save();paint()};
 // Locked once someone has been drawn: names are read differently after a change, so a winner could win again.
@@ -294,7 +292,6 @@ addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter')return;const on=e
  if(on){if(e.repeat)e.preventDefault();if(STAGE.includes(on.id)&&!inView(on)){e.preventDefault();if(e.key===' ')scrollBy(0,innerHeight*.85);else on.scrollIntoView({block:'center'})}return}
  if(e.target.closest?.('input,textarea')||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
  if(!inView($('draw')))return;e.preventDefault();if(!e.repeat)$('draw').click()});
-if(location.protocol==='file:')$('off').hidden=true;
 // Keep the projector awake while this page is showing.
 const awake=()=>{if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(()=>{})};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();awake()});awake();

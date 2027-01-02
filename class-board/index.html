@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free classroom timer, noise meter and name picker - Wansan</title>
-<meta name="description" content="A projector screen with a timer, noise meter, name picker and random groups. No account, no third-party ads. Can be saved as one file to use offline. Names stay on your computer.">
+<meta name="description" content="A projector screen with a timer, noise meter, name picker and random groups. No account, no third-party ads. Names stay on your computer.">
 <link rel="canonical" href="https://btimeay.github.io/WanSan/class-board/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Free classroom timer, noise meter and name picker - Wansan">
-<meta property="og:description" content="A projector screen with a timer, noise meter, name picker and random groups. No account, no third-party ads. Can be saved as one file to use offline. Names stay on your computer.">
+<meta property="og:description" content="A projector screen with a timer, noise meter, name picker and random groups. No account, no third-party ads. Names stay on your computer.">
 <meta property="og:url" content="https://btimeay.github.io/WanSan/class-board/">
 <meta property="og:image" content="https://btimeay.github.io/WanSan/img/hall-stage.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -147,7 +147,7 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 <section class="card" id="voice"><h2>Voices</h2><div id="levels"><button>Silent</button><button>Whisper</button><button>Partner</button><button>Group</button></div></section>
 <section class="card" id="picker"><div class="row"><h2>Pick a name</h2><select id="cls" aria-label="Class" hidden></select><button id="awayB">Who's away</button></div><div id="who" aria-live="polite"></div><div class="row"><button class="go" id="pick">Pick</button><button id="again">Start over</button><button id="groups">Make groups</button><p class="small" id="count"></p></div></section>
 </main>
-<footer><span>Free from <a href="https://btimeay.github.io/WanSan/">Wansan <span lang="zh">完善</span></a></span><a href="#" id="dl">Save this page as one file, to use offline</a><span>Names stay on this computer: <a href="#privacy" id="pOpen" style="display:inline-block;padding:4px 0;margin:-4px 0">privacy and school IT</a></span><div class="ws-bridge"><p>Running a school hall or assembly too? Get <strong>Wansan Countdown</strong> for Windows &mdash; big full-screen timer, no browser bars, works offline. Free to try &middot; USD 10 one-time Pro (up to 3 PCs) &middot; 7-day refund.</p><div class="ws-bridge-links"><a href="https://github.com/Btimeay/mkw-countdown/releases/latest">Download Free</a><a class="ws-pro" href="https://weemeng.gumroad.com/l/teuff">Buy Pro &middot; USD 10</a></div></div></footer>
+<footer><span>Free from <a href="https://btimeay.github.io/WanSan/">Wansan <span lang="zh">完善</span></a></span><span>Names stay on this computer: <a href="#privacy" id="pOpen" style="display:inline-block;padding:4px 0;margin:-4px 0">privacy and school IT</a></span><div class="ws-bridge"><p>Running a school hall or assembly too? Get <strong>Wansan Countdown</strong> for Windows &mdash; big full-screen timer, no browser bars, works offline. Free to try &middot; USD 10 one-time Pro (up to 3 PCs) &middot; 7-day refund.</p><div class="ws-bridge-links"><a href="https://github.com/Btimeay/mkw-countdown/releases/latest">Download Free</a><a class="ws-pro" href="https://weemeng.gumroad.com/l/teuff">Buy Pro &middot; USD 10</a></div></div></footer>
 <dialog id="dlg" aria-labelledby="dlgT"><p class="warn" role="alert" hidden></p><form method="dialog" id="setup">
 <h2 id="dlgT" style="font-size:30px">Set up your board</h2>
 <section><h2>Instructions</h2><label for="fTitle">Heading</label><input type="text" id="fTitle" maxlength="80"><label for="fText">What to do, one per line</label><textarea id="fText" rows="4" maxlength="50000"></textarea><p class="small" id="schMsg" hidden></p></section>
@@ -467,9 +467,6 @@ window.addEventListener('hashchange',function(){if(location.hash!=='#privacy'&&$
 $('full').hidden=!document.fullscreenEnabled;
 $('full').onclick=function(){var p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})};
 document.addEventListener('fullscreenchange',function(){$('full').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
-if(location.protocol==='file:')$('dl').hidden=true;
-var savePage=calm(async function(){try{var r=await fetch(location.href.split('#')[0]);if(!r.ok)throw 0;var u=URL.createObjectURL(new Blob([await r.text()],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='wansan-class-board.html';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000)}catch(x){this.textContent='Could not save. Use your browser\'s own Save page instead.'}});
-$('dl').onclick=function(e){e.preventDefault();savePage.call(this)};
 /* keep the projector awake while the page is showing */
 function awake(){if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(function(){})}
 document.addEventListener('visibilitychange',awake);awake();
